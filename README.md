@@ -143,16 +143,18 @@ Todo ocurre en local, en `.wrangler/state/`: no se toca nada de Cloudflare.
 **Los JSON y los MD de `src/content/` NO se borran.** Son el respaldo, la
 referencia de `npm run d1:comparar` y la prueba de que habia antes (R5).
 
-**`npm run preview` cambió.** Desde que el sitio usa el adaptador de
-Cloudflare (`output: 'server'`), `astro preview` ya no funciona: el adaptador
-no lo soporta y aborta con *"The @astrojs/cloudflare adapter does not support
-the preview command"*. El script ahora hace `astro build && wrangler dev
---local`, que levanta el mismo Worker que se despliega, con `--local` para no
-tocar nada de la cuenta de Cloudflare.
+**`npm run preview`** hace `astro build`, `verificar-puerta` y `wrangler dev
+--test-scheduled` sobre el Worker compilado (`dist/server/wrangler.json`): es
+el mismo Worker que se despliega, con la D1 y la R2 locales de
+`.wrangler/state` (nada de la cuenta de Cloudflare). Desde ahí se puede
+disparar el cron: ver «Cron de reservas» en CLOUDFLARE.md.
 
-`npm run dev` **no cambia**: sigue siendo `astro dev` y sigue siendo el
-comando del día a día, más rápido y con recarga en caliente. `preview` es para
-comprobar el comportamiento real del Worker antes de publicar.
+`npm run dev` sigue siendo `astro dev`, el comando del día a día, con recarga
+en caliente. Desde Astro 7 corre en **workerd**, el mismo motor que el Worker,
+y usa la misma `.wrangler/state`: lo que se carga con `d1:sembrar` se ve en los
+dos. `preview` es para comprobar el Worker tal como se publica.
+
+`npm run check` corre `astro check`.
 
 Para una propuesta:
 
@@ -160,8 +162,11 @@ Para una propuesta:
 cd propuestas/a-imprenta && npm run build
 ```
 
-**Node 20.** Astro está anclado a 5.18.2, la última rama que soporta Node 20.
-Astro 6+ exige Node ≥22.
+**Node ≥ 22.23.4** (`engines` de package.json; `.node-version` fija 24.22.1,
+la que trae Workers Builds). Desde el 20 nov 2026 el sitio va en **Astro
+7.4.13** (Vite 8) con `@astrojs/cloudflare` 14, anclado a esa versión exacta;
+antes fue Astro 5.18.2 con Node 20. Qué cambió y cómo volver atrás: «Astro 7»
+en CLOUDFLARE.md. Tailwind 4 sigue igual.
 
 > El contenido de `src/content/` es **generado** por `scripts/normalizar.mjs`
 > desde `contenido-original/`. Desde la fase 2 del plan del panel ya **no es la
