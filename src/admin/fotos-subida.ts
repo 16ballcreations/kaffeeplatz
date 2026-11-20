@@ -25,6 +25,7 @@
  */
 import { leerMedidas, MAX_BYTES_FOTO, MAX_BYTES_MINI, TIPOS, type Medidas } from './fotos-validar';
 import { ladoMini, PREFIJO_MEDIOS } from '../datos/imagenes';
+import { envDe } from '../datos/worker';
 
 /** Lo mínimo de R2 que usa el panel. El sitio público solo LEE (ver medios/). */
 export interface BucketMedios {
@@ -37,7 +38,7 @@ export interface BucketMedios {
 }
 
 export function medios(locals: unknown): BucketMedios {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const env = envDe(locals);
   const b = env?.MEDIOS as BucketMedios | undefined;
   if (!b?.put) {
     throw new Error(

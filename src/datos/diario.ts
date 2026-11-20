@@ -23,6 +23,7 @@ import type { BaseD1 } from './consultas/productos';
 import { listaDeArticulos, articuloPorHandle, handleRetirado } from './consultas/diario';
 import { temasDelDiario, type Tema } from './consultas/diario-panel';
 import { leer, type Lectura } from './resiliencia';
+import { envDe } from './worker';
 
 export type { Articulo };
 
@@ -32,7 +33,7 @@ export type { Articulo };
  * de un tercero para algo que no es una decisión, es una ruta de acceso.
  */
 function base(locals: unknown): BaseD1 {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const env = envDe(locals);
   const db = env?.DB as BaseD1 | undefined;
   if (!db?.prepare) {
     throw new Error(

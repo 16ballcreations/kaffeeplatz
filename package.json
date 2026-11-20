@@ -3,10 +3,13 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/verificar-puerta.mjs",
-    "preview": "astro build && wrangler dev --local",
+    "preview": "astro build && node scripts/verificar-puerta.mjs && wrangler dev --persist-to .wrangler/state --test-scheduled",
     "astro": "astro",
     "normalizar": "node scripts/normalizar.mjs",
     "contraste": "node scripts/contraste.mjs",
@@ -17,27 +20,29 @@
     "imagenes": "node scripts/optimizar-imagenes.mjs",
     "redirecciones": "node scripts/redirecciones.mjs",
     "imagen-social": "node scripts/imagen-social.mjs",
-    "d1:migrar": "wrangler d1 migrations apply kaffeeplatz --local",
-    "d1:sembrar": "node scripts/sembrar-d1.mjs && wrangler d1 execute kaffeeplatz --local --file tmp/semilla.sql",
+    "d1:migrar": "wrangler d1 migrations apply kaffeeplatz --local --config wrangler.jsonc",
+    "d1:sembrar": "node scripts/sembrar-d1.mjs && wrangler d1 execute kaffeeplatz --local --config wrangler.jsonc --file tmp/semilla.sql",
     "d1:comparar": "node --no-warnings scripts/comparar-d1.mjs",
-    "deploy:dev": "SITE_URL=https://kaffeeplatz-dev.16ballcreations.workers.dev astro build && node scripts/verificar-puerta.mjs && node scripts/verificar-noindex.mjs && wrangler deploy --config wrangler.dev.jsonc"
+    "deploy:dev": "node scripts/publicar-dev.mjs",
+    "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/cloudflare": "^14.4.9",
     "@phosphor-icons/core": "^2.1.1",
-    "@tailwindcss/vite": "^4.1.18",
-    "astro": "5.18.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "7.4.13",
     "sharp": "^0.35.4",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.3.5"
   },
   "overrides": {
     "sharp": "^0.35.4",
     "vite": "$vite"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
     "typescript": "^5.9.3",
-    "vite": "^6.4.3",
-    "wrangler": "^4.145.0"
+    "vite": "^8.3.8",
+    "wrangler": "^4.166.0"
   }
 }

@@ -18,6 +18,8 @@
  * conversiones. El panel reutiliza esas consultas para `/admin`.
  */
 
+import { envDe } from '../datos/worker';
+
 /** Resultado de una escritura. `changes` es lo que dice si cambió algo de verdad. */
 export interface ResultadoEscritura {
   meta?: { changes?: number; last_row_id?: number };
@@ -54,7 +56,7 @@ export interface BaseAdmin {
  * manda a entrar. Falla cerrado.
  */
 export function baseAdmin(locals: unknown): BaseAdmin {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const env = envDe(locals);
   const db = env?.DB as BaseAdmin | undefined;
   if (!db?.prepare) {
     throw new Error(
@@ -67,7 +69,7 @@ export function baseAdmin(locals: unknown): BaseAdmin {
 
 /** El valor de un secreto del Worker (`.dev.vars` en local, `wrangler secret` en producción). */
 export function secreto(locals: unknown, nombre: string): string | undefined {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const env = envDe(locals);
   const v = env?.[nombre];
   return typeof v === 'string' && v.length > 0 ? v : undefined;
 }

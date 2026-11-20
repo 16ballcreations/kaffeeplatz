@@ -12,7 +12,7 @@
  *      build lee el disco, no git).
  *   2. Que el commit actual esté en GitHub (en alguna rama de `origin`).
  *
- * Si pasa, construye con `npm run build` y publica con `wrangler deploy`,
+ * Si pasa, construye con `astro build` y publica con `wrangler deploy`,
  * poniendo el commit como mensaje del despliegue: en Cloudflare, Workers &
  * Pages → kaffeeplatz → Deployments, cada versión dice de qué commit salió.
  *
@@ -24,6 +24,7 @@
  * (y lo deja dicho en el mensaje del despliegue).
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -77,10 +78,22 @@ const bin = (paquete, ruta) => join(dirname(require.resolve(`${paquete}/package.
 const correr = (entrada, args) =>
   execFileSync(process.execPath, [entrada, ...args], { stdio: 'inherit' });
 
-correr(bin('astro', 'astro.js'), ['build']);
+/* Producción, siempre: si la terminal trae KP_WRANGLER o SITE_URL de una
+   prueba, el build saldría con la configuración o el dominio de pruebas. */
+delete process.env.KP_WRANGLER;
+delete process.env.SITE_URL;
+delete process.env.BASE_PATH;
+correr(bin('astro', 'bin/astro.mjs'), ['build']);
 /* La misma comprobacion que `npm run build`: ningun HTML de /admin en dist/
    y toda ruta del panel detras de la puerta. Si falla, no se publica. */
 execFileSync(process.execPath, ['scripts/verificar-puerta.mjs'], { stdio: 'inherit' });
+/* Astro 7 + adaptador 14: el build deja la configuración que se publica en
+   dist/server/wrangler.json y `wrangler deploy` (sin --config) la encuentra
+   por .wrangler/deploy/config.json. Se comprueba que sea la de producción. */
+const generada = JSON.parse(readFileSync('dist/server/wrangler.json', 'utf8'));
+if (generada.name !== 'kaffeeplatz') {
+  fallar(`el build salió para el Worker «${generada.name}», no para «kaffeeplatz».`);
+}
 const mensaje = (forzado ? '[SIN GIT] ' : '') + commit;
 correr(bin('wrangler', 'bin/wrangler.js'), [
   'deploy',

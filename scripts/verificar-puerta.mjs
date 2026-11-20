@@ -93,7 +93,11 @@ for (const p of paginas) {
 
 /* --- 3. Ningún HTML de /admin en dist/ ------------------------------------ */
 
+/* Astro 7 + adaptador 14: lo que sirve el borde sin Worker está en dist/client
+   y el Worker en dist/server. (Con el adaptador 12 era todo dist/, con el
+   Worker en dist/_worker.js y un _routes.json.) */
 const dist = join(raiz, 'dist');
+const estaticos = existsSync(join(dist, 'client')) ? join(dist, 'client') : dist;
 if (!existsSync(dist)) {
   console.log('NOTA  dist/ no existe todavía: la comprobación 3 se salta (corre `npm run build`).');
 } else {
@@ -102,25 +106,46 @@ if (!existsSync(dist)) {
     for (const e of readdirSync(d)) {
       const p = join(d, e);
       if (statSync(p).isDirectory()) {
-        /* `_worker.js` es el Worker compilado: ahí DENTRO sí aparece el código
-           del panel, y debe aparecer. Lo que no puede haber es un .html
-           servible. */
-        if (e === '_worker.js') continue;
+        /* `server` (y `_worker.js` en el adaptador 12) es el Worker
+           compilado: ahí DENTRO sí aparece el código del panel, y debe
+           aparecer. Lo que no puede haber es un .html servible. */
+        if (e === '_worker.js' || (d === dist && e === 'server')) continue;
         buscar(p);
       } else if (/\.html$/.test(e) && /(^|\/)admin(\/|\.)/.test(p.replace(/\\/g, '/'))) {
         colados.push(relative(raiz, p));
       }
     }
   };
-  buscar(dist);
+  buscar(estaticos);
   comprobar(
     'no hay ningún HTML de /admin en dist/',
     colados.length === 0,
     colados.length ? `Servibles sin Worker: ${colados.join(', ')}` : '',
   );
 
-  /* El `_routes.json` que genera el adaptador decide qué va al Worker. Si
-     excluyera /admin, el panel se serviría como asset. */
+  /* El Worker que se publica: la configuración que genera el adaptador 14.
+     Tiene que llevar el cron (el `main` es src/worker/entrada.ts) y no pedir
+     recursos que `wrangler deploy` crearía solo en la cuenta. */
+  const wrangler = join(dist, 'server', 'wrangler.json');
+  if (existsSync(join(dist, 'client'))) {
+    const w = existsSync(wrangler) ? JSON.parse(readFileSync(wrangler, 'utf8')) : null;
+    comprobar('existe dist/server/wrangler.json (adaptador 14)', !!w, 'Corre `npm run build` otra vez.');
+    if (w) {
+      comprobar(
+        'el Worker lleva el cron (triggers.crons)',
+        (w.triggers?.crons ?? []).length > 0,
+        'Falta `triggers.crons`: ¿se cambió el `main` o la configuración de wrangler?',
+      );
+      comprobar(
+        'el Worker no pide un KV de sesiones',
+        !(w.kv_namespaces ?? []).some((k) => k.binding === 'SESSION'),
+        '`wrangler deploy` crearía un KV en la cuenta. Falta `session: false` en astro.config.mjs.',
+      );
+    }
+  }
+
+  /* El `_routes.json` (adaptador 12, ya no se genera) decidía qué iba al
+     Worker. Si excluyera /admin, el panel se serviría como asset. */
   const rutas = join(dist, '_routes.json');
   if (existsSync(rutas)) {
     const j = JSON.parse(readFileSync(rutas, 'utf8'));

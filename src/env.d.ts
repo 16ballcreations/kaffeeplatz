@@ -3,9 +3,9 @@
  *
  * POR QUE ESTE FICHERO EXISTE
  * ===========================================================================
- * `Astro.locals` es el saco donde el adaptador deja los bindings de Cloudflare
- * y donde las páginas dejan sus etiquetas de caché. Sin declararlo, TypeScript
- * no sabe que `locals.runtime` existe y `astro check` da error en el middleware.
+ * `Astro.locals` es el saco donde el adaptador deja el contexto de Cloudflare
+ * (`cfContext`) y donde las páginas dejan sus etiquetas de caché. Sin declararlo, TypeScript
+ * no sabe qué deja ahí cada página y `astro check` da error en el middleware.
  *
  * Pero el motivo de fondo es mejor que callar un error: este fichero es EL
  * CONTRATO de lo que una página puede esperar en `locals` y de lo que puede
@@ -14,27 +14,14 @@
 
 declare namespace App {
   interface Locals {
-    /**
-     * Lo que inyecta `@astrojs/cloudflare`. En producción lo pone el runtime de
-     * Workers; en `astro dev` lo pone `platformProxy` (activado en
-     * astro.config.mjs), así que el mismo código vale en los dos sitios.
-     *
-     * `env.DB` es la base del catálogo (`d1_databases` de wrangler.jsonc). NO se
-     * usa directamente desde ninguna página: la única frontera con D1 son
-     * `src/datos/catalogo.ts` y `src/datos/diario.ts` (regla F.1 del plan).
-     *
-     * `ctx.waitUntil` deja que la respuesta salga sin esperar a que se escriba
-     * la copia de caché de respaldo.
+    /*
+     * Los bindings de Cloudflare (DB, MEDIOS) y los secretos YA NO están aquí:
+     * desde Astro 7 + adaptador 14 llegan por `import { env } from
+     * 'cloudflare:workers'`, y `locals.runtime` lanza si se lee. El contexto de
+     * la petición (`waitUntil`) es `locals.cfContext`, que declara el propio
+     * adaptador. Ninguna página los toca: la única frontera es
+     * `src/datos/worker.ts` (y, para D1, `catalogo.ts` y `diario.ts`, regla F.1).
      */
-    runtime?: {
-      env?: {
-        DB?: unknown;
-        [clave: string]: unknown;
-      };
-      ctx?: {
-        waitUntil?: (promesa: Promise<unknown>) => void;
-      };
-    };
 
     /**
      * De qué depende esta página, para poder purgar solo lo que cambió cuando
@@ -73,4 +60,14 @@ declare namespace App {
      */
     cookieRenovada?: string;
   }
+}
+
+/**
+ * Lo que el sitio usa de `cloudflare:workers` (ver src/datos/worker.ts). Basta
+ * con `env`: cada frontera (`base()`, `medios()`, `secreto()`) comprueba su
+ * binding antes de usarlo, así que aquí no hace falta el tipo completo de
+ * Workers (`wrangler types` genera 14.000 líneas para esto).
+ */
+declare module 'cloudflare:workers' {
+  export const env: Record<string, unknown>;
 }

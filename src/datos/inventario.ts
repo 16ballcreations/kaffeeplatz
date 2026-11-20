@@ -86,6 +86,7 @@ import {
 } from './consultas/inventario-panel-leer';
 import type { Producto } from './formas';
 import { leer, type Lectura } from './resiliencia';
+import { envDe } from './worker';
 
 export type {
   StockVariante,
@@ -109,7 +110,7 @@ export type {
  * caído".
  */
 function base(locals: unknown): BaseD1Escritura {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const env = envDe(locals);
   const db = env?.DB as BaseD1Escritura | undefined;
   if (!db?.prepare) {
     throw new Error(

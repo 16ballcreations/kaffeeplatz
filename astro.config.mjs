@@ -27,19 +27,29 @@ export default defineConfig({
   // fichas y el diario) llega en la fase 3, cuando esas paginas lean de D1.
   output: 'server',
   adapter: cloudflare({
-    // `platformProxy` da acceso a los bindings de wrangler.jsonc en `astro dev`.
-    // Hoy no hay ninguno que usar (ni D1 ni R2 todavia), pero dejarlo activado
-    // es lo que hara que `npm run dev` siga valiendo en la fase 3 sin cambiar
-    // de comando.
-    platformProxy: { enabled: true },
+    // ASTRO 7 + adaptador 14: `astro dev` corre en workerd con
+    // @cloudflare/vite-plugin y lee los bindings de la configuracion de
+    // wrangler (ya no existe `platformProxy`). `configPath` elige CUAL: la de
+    // produccion por defecto, la de pruebas con KP_WRANGLER=wrangler.dev.jsonc
+    // (lo pone `npm run deploy:dev`). El build copia esa configuracion a
+    // dist/server/wrangler.json, y es la que usa `wrangler deploy`: un build
+    // de pruebas solo puede publicarse en el Worker de pruebas.
+    configPath: entorno.KP_WRANGLER ?? 'wrangler.jsonc',
 
     // `sharp` NO corre en un Worker. Con "compile" las imagenes se optimizan
-    // en el build (en Node, donde sharp si corre) y en tiempo de ejecucion no
-    // se intenta nada: es exactamente lo que necesita un sitio 100%
-    // prerenderizado como el de esta fase. Sin esto el adaptador avisa en cada
-    // build de que sharp no esta disponible en el runtime.
+    // en el build (en Node) y en tiempo de ejecucion no se intenta nada. Las
+    // paginas que leen de D1 usan las variantes ya generadas por
+    // `npm run imagenes` (src/datos/imagenes.json), no `<Image>`.
     imageService: 'compile',
   }),
+  // El adaptador 14 activa por defecto las sesiones de Astro sobre un KV
+  // `SESSION`, y `wrangler deploy` crearia ese KV en la cuenta. El sitio no
+  // usa `Astro.session` (las sesiones del panel viven en D1): se apagan.
+  session: false,
+  // Astro 7 cambio el valor por defecto a 'jsx', que borra los espacios entre
+  // elementos en linea (enlaces y textos seguidos se pegan). `true` es el
+  // comportamiento de Astro 5: los textos salen igual que antes.
+  compressHTML: true,
   trailingSlash: 'ignore',
   image: {
     // Las imagenes de origen son locales (public/img + src/assets), no hay
@@ -52,5 +62,16 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // Vite 8 apunta por defecto a navegadores de 2023 en adelante (Safari
+    // 16.4) y reescribe el CSS en consecuencia: las media queries salen en
+    // sintaxis de rango (`width<=860px`), que un iPhone con iOS 16.3 o anterior
+    // no entiende, y el sitio se le veria desarmado. Estos son los objetivos
+    // por defecto de Vite 6 (Astro 5), sin el 'es2020' que Rolldown no acepta
+    // junto a la lista de navegadores: el sitio sigue sirviendo a los mismos
+    // navegadores que antes de la subida.
+    build: {
+      target: ['edge88', 'firefox78', 'chrome87', 'safari14'],
+      cssTarget: ['edge88', 'firefox78', 'chrome87', 'safari14'],
+    },
   },
 });

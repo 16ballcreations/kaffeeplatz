@@ -16,10 +16,11 @@
  * tiempo de ejecucion puede corregirlas. La unica defensa es mirar dist/
  * antes de subirlo.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const DIST = 'dist';
+/* Astro 7 + adaptador 14: lo que sirve el borde está en dist/client. */
+const DIST = existsSync('dist/client') ? 'dist/client' : 'dist';
 const fallos = [];
 
 const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');

@@ -22,14 +22,16 @@
   "compatibility_date": "2026-09-30",
   "compatibility_flags": ["nodejs_compat"],
 
-  // El envoltorio que añade `scheduled()` (el cron de reservas, G.2) al Worker
-  // que genera Astro. Reexporta su `fetch` intacto: el sitio se sirve igual.
-  // Se probó aquí antes que en producción; el cambio equivalente para
-  // `wrangler.jsonc` está documentado en CLOUDFLARE.md, sin aplicar.
-  // Requiere `npm run build` antes: importa `dist/_worker.js/index.js`.
+  // El `main` propio: el `handle` del adaptador (el sitio, intacto) más
+  // `scheduled()`, el cron de reservas (G.2). Ver src/worker/entrada.ts.
+  // Con Astro 7 + adaptador 14 el build lo empaqueta en dist/server/ junto con
+  // una copia de esta configuracion (dist/server/wrangler.json), que es la que
+  // usa `wrangler deploy`.
   "main": "./src/worker/entrada.ts",
+  // Sin `directory`: el adaptador pone dist/client en la configuracion que
+  // genera. Los ficheros estaticos (paginas prerenderizadas, /_astro, /img)
+  // salen de ahi.
   "assets": {
-    "directory": "./dist",
     "binding": "ASSETS",
     // El Worker del adaptador NO delega en ASSETS por su cuenta: esta pensado
     // para Cloudflare Pages, donde el enrutado lo hace la plataforma. En

@@ -55,15 +55,16 @@ import {
   cabecerasOk,
 } from './resiliencia';
 import { paginaDeCortesia } from './cortesia';
+import { envDe } from './worker';
 
 export type { Producto, Lectura };
 export { cabecerasOk, guardarCopia };
 
 /**
- * El binding de D1, sacado de `Astro.locals`.
+ * El binding de D1.
  *
- * `@astrojs/cloudflare` pone los bindings en `locals.runtime.env`. En
- * `astro dev` los pone `platformProxy` (activado en astro.config.mjs), así que
+ * Los bindings llegan por `cloudflare:workers` (ver `worker.ts`). En
+ * `astro dev` (que corre en workerd) salen de wrangler.jsonc igual, así que
  * el mismo código vale en desarrollo y en el borde.
  *
  * Si el binding no está, se lanza: significa que `wrangler.jsonc` no declara la
@@ -74,7 +75,7 @@ export { cabecerasOk, guardarCopia };
  * responde 503, pero el mensaje del log dice la verdad.
  */
 function base(locals: unknown): BaseD1 {
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } })?.runtime?.env;
+  const env = envDe(locals);
   const db = env?.DB as BaseD1 | undefined;
   if (!db?.prepare) {
     throw new Error(

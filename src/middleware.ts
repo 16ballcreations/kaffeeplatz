@@ -48,6 +48,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { cabecerasOk, guardarCopia, copiaFresca, SEGUNDOS_CACHE, SEGUNDOS_CACHE_CORTA } from './datos/resiliencia';
 import { pasarPuerta, esRutaDelPanel, cabecerasPanel } from './admin/puerta';
+import { esperarDe } from './datos/worker';
 
 /**
  * ¿Hay que mandar esta petición a su versión con barra final?
@@ -139,7 +140,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   /* `waitUntil` deja salir la respuesta sin esperar a que se escriba la copia:
      el visitante no paga el guardado. Si el runtime no lo ofrece, `guardarCopia`
      espera (más lento, igual de correcto). */
-  const esperar = context.locals.runtime?.ctx?.waitUntil?.bind(context.locals.runtime.ctx);
+  const esperar = esperarDe(context.locals);
   const cortaCopia = (context.locals as { cacheCorta?: boolean }).cacheCorta === true;
   await guardarCopia(context.url, html, etiquetas, esperar, {
     tipo: respuesta.headers.get('Content-Type') ?? undefined,

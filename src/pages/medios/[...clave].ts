@@ -34,6 +34,7 @@
  * sirve la que existe. El navegador mira el `Content-Type`, no la extensión.
  */
 import type { APIRoute } from 'astro';
+import { envDe, esperarDe } from '../../datos/worker';
 
 export const prerender = false;
 
@@ -65,7 +66,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const clave = String(params.clave ?? '');
   if (!CLAVE.test(clave)) return noEncontrada();
 
-  const env = (locals as { runtime?: { env?: Record<string, unknown> } }).runtime?.env;
+  const env = envDe(locals);
   const bucket = env?.MEDIOS as BucketLectura | undefined;
   if (!bucket?.get) {
     console.error('[medios] falta el binding MEDIOS (r2_buckets en wrangler).');
@@ -106,10 +107,9 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const respuesta = new Response(objeto.body, { status: 200, headers: cabeceras });
   if (cache) {
     const copia = respuesta.clone();
-    const esperar = (locals as { runtime?: { ctx?: { waitUntil?: (p: Promise<unknown>) => void } } }).runtime?.ctx
-      ?.waitUntil;
+    const esperar = esperarDe(locals);
     const guardar = cache.put(claveCache, copia).catch(() => undefined);
-    if (esperar) esperar.call((locals as { runtime: { ctx: object } }).runtime.ctx, guardar);
+    if (esperar) esperar(guardar);
     else await guardar;
   }
   return respuesta;
