@@ -76,7 +76,9 @@ export default defineConfig({
         dominio: 'kaffeeplatz.co',
       },
       panel: { saludo: 'Andreina' },
-      modulos: ['catalogo', 'inventario', 'diario'],
+      modulos: ['catalogo', 'inventario', 'diario', 'contenido'],
+      // Esquema y semilla en src/contenido/ (las rutas por defecto del paquete).
+      contenido: {},
       catalogo: {
         rutas: { producto: '/producto/[handle]', catalogo: '/catalogo' },
         roles: ['armado', 'desarmado', 'en-uso', 'detalle', 'empaque'],

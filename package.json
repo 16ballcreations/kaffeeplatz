@@ -22,7 +22,8 @@
     "deploy:dev": "node scripts/publicar-dev.mjs",
     "check": "astro check",
     "poner-clave": "16bc-plataforma poner-clave",
-    "d1:migrar-datos": "node scripts/plataforma/migrar-datos.mjs"
+    "d1:migrar-datos": "node scripts/plataforma/migrar-datos.mjs",
+    "contenido:sembrar": "16bc-plataforma contenido-sembrar --local"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

@@ -33,6 +33,8 @@ import {
 } from '../datos/catalogo';
 import { conStock } from '../datos/inventario';
 import { obtenerArticulos } from '../datos/diario';
+import { contenido } from '16bc-plataforma/contenido';
+import { enLinea } from '../datos/contenido';
 
 
 /* FASE 3: la portada SI deja de prerenderizarse, y conviene justificarlo
@@ -59,7 +61,13 @@ const lecturaArticulos = await obtenerArticulos(Astro.locals);
 if (lectura.estado !== 'ok' || !lectura.datos || lecturaArticulos.estado !== 'ok') {
   return respuestaDeEmergencia(Astro.url, lectura);
 }
-marcarEtiquetas(Astro.locals, ['portada', 'catalogo', 'categorias', 'diario']);
+marcarEtiquetas(Astro.locals, ['portada', 'catalogo', 'categorias', 'diario', 'contenido-inicio']);
+
+/* Los textos editables (src/contenido/esquema.ts). `contenido()` nunca falla:
+   si D1 no responde, da la copia de respaldo o la semilla. */
+const [seo, hero, confianza, metodo, bloqueCategorias, bloqueDestacados, compra, bloqueDiario, cierre] = await Promise.all(
+  ['seo', 'hero', 'confianza', 'metodo', 'categorias', 'destacados', 'compra', 'diario', 'cierre'].map((b) => contenido(Astro, 'inicio', b as 'seo')),
+) as any[];
 
 /* `conStock`: con el inventario encendido, las tarjetas de destacados topan
    por stock como en el catalogo. Apagado devuelve el mismo array. */
@@ -109,8 +117,8 @@ const fecha = (d: Date) =>
 ---
 
 <Base
-  titulo="Accesorios de café de especialidad en Medellín"
-  descripcion="Métodos de preparación, filtros, molinos y utensilios para café de especialidad. Desde Medellín, con envíos a toda Colombia y asesoría por WhatsApp."
+  titulo={seo.titulo}
+  descripcion={seo.descripcion}
   camino="/"
 >
   {/* La textura del hero es el «elemento más grande» que mide el LCP: sin
@@ -120,29 +128,24 @@ const fecha = (d: Date) =>
   <link slot="head" rel="preload" as="image" href={recurso('/img/marca/lino-tile.webp')} type="image/webp" fetchpriority="high" />
 
   {/* 1. HERO ------------------------------------------------------------ */}
-  <section data-kp-seccion="hero" class="v-hero v-lino-oscuro" data-kp-emblema-hero>
+  <section data-kp-seccion="hero" class="v-hero v-lino-oscuro" data-kp-emblema-hero {...hero.$()}>
     <canvas class="v-hero__lienzo" data-kp-emblema-lienzo aria-hidden="true"></canvas>
     <div class="v-limite v-hero__rejilla">
       <div class="v-hero__texto">
         {/* SEO: el h1 es la linea pequena, que dice lo que se vende y donde
             ("accesorios de cafe ... Medellin"). El lema grande sigue igual a la
             vista, pero como parrafo: sus estilos viven en .v-hero__lema. */}
-        <h1 class="v-eyebrow v-hero__titulo v-entra" style="--d:0">
-          Accesorios de café · {SITIO.ciudad}
-        </h1>
-        <p class="v-hero__lema v-entra" style="--d:1">Eleva tu experiencia <em>cafetera</em></p>
-        <p class="v-hero__entradilla v-entra" style="--d:2">
-          Métodos, filtros y utensilios de café de especialidad, elegidos por cómo se comportan en
-          la taza.
-        </p>
+        <h1 class="v-eyebrow v-hero__titulo v-entra" style="--d:0" {...hero.$('eyebrow')}>{hero.eyebrow}</h1>
+        <p class="v-hero__lema v-entra" style="--d:1" {...hero.$('lema')} set:html={enLinea(hero.lema)} />
+        <p class="v-hero__entradilla v-entra" style="--d:2" {...hero.$('entradilla')}>{hero.entradilla}</p>
         <div class="v-acciones v-entra" style="--d:3">
           <a href={ruta('/catalogo')} class="v-boton v-boton--oro">
-            <span>Ver el catálogo</span>
+            <span {...hero.$('botonCatalogo')}>{hero.botonCatalogo}</span>
             <span class="v-boton__icono"><Icono nombre="flecha" tam={18} /></span>
           </a>
           <BotonWhatsApp clase="v-boton v-boton--linea">
             <Icono nombre="whatsapp" tam={20} />
-            <span>Escríbenos por WhatsApp</span>
+            <span {...hero.$('botonWhatsapp')}>{hero.botonWhatsapp}</span>
           </BotonWhatsApp>
         </div>
       </div>
@@ -171,33 +174,33 @@ const fecha = (d: Date) =>
   </section>
 
   {/* 2. CONFIANZA ------------------------------------------------------- */}
-  <section aria-label="Por qué comprar aquí" class="v-confianza">
+  <section aria-label="Por qué comprar aquí" class="v-confianza" {...confianza.$()}>
     <ul class="v-limite v-confianza__lista">
       <li data-v-revelar>
         <Icono nombre="camion" tam={28} />
         <div>
-          <h2>Envíos a todo Colombia</h2>
-          <p>De 2 a 5 días hábiles en ciudades principales.</p>
+          <h2 {...confianza.$('envioTitulo')}>{confianza.envioTitulo}</h2>
+          <p {...confianza.$('envioTexto')}>{confianza.envioTexto}</p>
         </div>
       </li>
       <li data-v-revelar style="--d:1">
         <Icono nombre="conversacion" tam={28} />
         <div>
-          <h2>Atención directa</h2>
-          <p>Te atenderemos por WhatsApp.</p>
+          <h2 {...confianza.$('atencionTitulo')}>{confianza.atencionTitulo}</h2>
+          <p {...confianza.$('atencionTexto')}>{confianza.atencionTexto}</p>
         </div>
       </li>
       <li data-v-revelar style="--d:2">
         <Icono nombre="taza" tam={28} />
         <div>
-          <h2>Asesoría antes de comprar</h2>
-          <p>Te ayudamos a elegir método según tu taza.</p>
+          <h2 {...confianza.$('asesoriaTitulo')}>{confianza.asesoriaTitulo}</h2>
+          <p {...confianza.$('asesoriaTexto')}>{confianza.asesoriaTexto}</p>
         </div>
       </li>
       <li data-v-revelar style="--d:3">
         <Icono nombre="libro" tam={28} />
         <div>
-          <h2>Guías de preparación</h2>
+          <h2 {...confianza.$('guiasTitulo')}>{confianza.guiasTitulo}</h2>
           <p>{articulos.length} artículos en el diario.</p>
         </div>
       </li>
@@ -205,12 +208,12 @@ const fecha = (d: Date) =>
   </section>
 
   {/* 3. BUSCADOR DE METODO ----------------------------------------------- */}
-  <section data-kp-seccion="metodo" aria-labelledby="t-metodo" class="v-seccion v-limite">
+  <section data-kp-seccion="metodo" aria-labelledby="t-metodo" class="v-seccion v-limite" {...metodo.$()}>
     <div class="v-metodo" data-v-metodo>
       <div class="v-metodo__cabeza" data-v-revelar>
-        <p class="v-eyebrow">Encuentra tu método</p>
-        <h2 id="t-metodo" class="v-titulo">¿Cómo te gusta el <em>café</em>?</h2>
-        <p class="v-sub">Elige una taza y te decimos con qué prepararla.</p>
+        <p class="v-eyebrow" {...metodo.$('eyebrow')}>{metodo.eyebrow}</p>
+        <h2 id="t-metodo" class="v-titulo" {...metodo.$('titulo')} set:html={enLinea(metodo.titulo)} />
+        <p class="v-sub" {...metodo.$('sub')}>{metodo.sub}</p>
 
         <div class="v-metodo__opciones" role="tablist" aria-label="Cómo te gusta el café" data-v-metodo-tabs hidden>
           {
@@ -293,8 +296,8 @@ const fecha = (d: Date) =>
   </section>
 
   {/* 4. CATEGORIAS ------------------------------------------------------- */}
-  <section data-kp-seccion="categorias" aria-labelledby="t-categorias" class="v-seccion v-limite">
-    <h2 id="t-categorias" class="v-titulo" data-v-revelar>Explora el catálogo</h2>
+  <section data-kp-seccion="categorias" aria-labelledby="t-categorias" class="v-seccion v-limite" {...bloqueCategorias.$()}>
+    <h2 id="t-categorias" class="v-titulo" data-v-revelar {...bloqueCategorias.$('titulo')}>{bloqueCategorias.titulo}</h2>
     <ul class="v-mosaico">
       {
         categorias.map((c, i) => (
@@ -329,9 +332,9 @@ const fecha = (d: Date) =>
   </section>
 
   {/* 5. DESTACADOS ------------------------------------------------------- */}
-  <section data-kp-seccion="destacados" aria-labelledby="t-destacados" class="v-seccion">
+  <section data-kp-seccion="destacados" aria-labelledby="t-destacados" class="v-seccion" {...bloqueDestacados.$()}>
     <div class="v-limite v-cabeza-fila" data-v-revelar>
-      <h2 id="t-destacados" class="v-titulo">Selección <em>destacada</em></h2>
+      <h2 id="t-destacados" class="v-titulo" {...bloqueDestacados.$('titulo')} set:html={enLinea(bloqueDestacados.titulo)} />
       <a href={ruta('/catalogo')} class="v-enlace">
         Ver los {productos.length} productos <Icono nombre="flecha" tam={16} />
       </a>
@@ -352,44 +355,45 @@ const fecha = (d: Date) =>
     data-kp-seccion="promesa"
     aria-labelledby="t-promesa"
     class="v-franja-crema v-lino-claro"
+    {...compra.$()}
   >
     <div class="v-limite v-compra">
       <div class="v-compra__cabeza" data-v-revelar>
-        <h2 id="t-promesa" class="v-titulo">Así compras en <em>{SITIO.nombre}</em></h2>
+        <h2 id="t-promesa" class="v-titulo" {...compra.$('titulo')} set:html={enLinea(compra.titulo)} />
         {/* Fase 1 del carrito: ya hay carrito, pero NO pasarela de pago. La
             frase dice exactamente lo que es verdad hoy. */}
-        <p>Arma tu pedido y lo cerramos hablando: todavía sin pasarela de pago.</p>
+        <p {...compra.$('texto')}>{compra.texto}</p>
         <BotonWhatsApp clase="v-boton v-boton--tinta">
           <Icono nombre="whatsapp" tam={20} />
-          <span>Escríbenos por WhatsApp</span>
+          <span {...compra.$('boton')}>{compra.boton}</span>
         </BotonWhatsApp>
       </div>
       <ol class="v-pasos" data-kp-pasos>
         <li data-v-revelar>
           <span class="v-pasos__n" aria-hidden="true">1</span>
-          <h3>Eliges</h3>
-          <p>Miras el catálogo y ves qué método encaja con la taza que buscas.</p>
+          <h3 {...compra.$('paso1Titulo')}>{compra.paso1Titulo}</h3>
+          <p {...compra.$('paso1Texto')}>{compra.paso1Texto}</p>
         </li>
         <li data-v-revelar style="--d:1">
           <span class="v-pasos__n" aria-hidden="true">2</span>
-          <h3>Nos escribes</h3>
-          <p>Te confirmamos disponibilidad, resolvemos dudas y acordamos el envío contigo.</p>
+          <h3 {...compra.$('paso2Titulo')}>{compra.paso2Titulo}</h3>
+          <p {...compra.$('paso2Texto')}>{compra.paso2Texto}</p>
         </li>
         <li data-v-revelar style="--d:2">
           <span class="v-pasos__n" aria-hidden="true">3</span>
-          <h3>Preparas</h3>
-          <p>Te llega a casa y empiezas. En el diario tienes las guías de cada método.</p>
+          <h3 {...compra.$('paso3Titulo')}>{compra.paso3Titulo}</h3>
+          <p {...compra.$('paso3Texto')}>{compra.paso3Texto}</p>
         </li>
       </ol>
     </div>
   </section>
 
   {/* 7. DIARIO ----------------------------------------------------------- */}
-  <section data-kp-seccion="diario" aria-labelledby="t-diario" class="v-seccion v-limite">
+  <section data-kp-seccion="diario" aria-labelledby="t-diario" class="v-seccion v-limite" {...bloqueDiario.$()}>
     <div class="v-cabeza-fila" data-v-revelar>
-      <h2 id="t-diario" class="v-titulo">Del <em>diario</em></h2>
+      <h2 id="t-diario" class="v-titulo" {...bloqueDiario.$('titulo')} set:html={enLinea(bloqueDiario.titulo)} />
       <a href={ruta('/diario')} class="v-enlace">
-        Todos los artículos <Icono nombre="flecha" tam={16} />
+        <span {...bloqueDiario.$('enlace')}>{bloqueDiario.enlace}</span> <Icono nombre="flecha" tam={16} />
       </a>
     </div>
     <div class="v-editorial">
@@ -430,24 +434,21 @@ const fecha = (d: Date) =>
   </section>
 
   {/* 8. CIERRE ----------------------------------------------------------- */}
-  <section data-kp-seccion="sobre" aria-labelledby="t-cierre" class="v-limite v-seccion">
+  <section data-kp-seccion="sobre" aria-labelledby="t-cierre" class="v-limite v-seccion" {...cierre.$()}>
     <div class="v-cierre" data-v-revelar>
       <div class="v-cierre__texto">
-        <h2 id="t-cierre" class="v-titulo">¿No sabes por dónde <em>empezar</em>?</h2>
-        <p>
-          Cuéntanos cómo tomas el café, cuánto tiempo le quieres dedicar por la mañana y qué
-          presupuesto manejas. Con eso te decimos qué método te conviene.
-        </p>
+        <h2 id="t-cierre" class="v-titulo" {...cierre.$('titulo')} set:html={enLinea(cierre.titulo)} />
+        <p {...cierre.$('texto')}>{cierre.texto}</p>
         <div class="v-acciones">
           <BotonWhatsApp
             clase="v-boton v-boton--oro"
-            mensaje="Hola KaffeePlatz, estoy empezando con el café de especialidad. ¿Me ayudan a elegir un método?"
+            mensaje={cierre.mensaje}
           >
             <Icono nombre="whatsapp" tam={20} />
-            <span>Cuéntanos qué buscas</span>
+            <span {...cierre.$('boton')}>{cierre.boton}</span>
           </BotonWhatsApp>
           <a href={ruta('/nosotros')} class="v-enlace">
-            Conócenos <Icono nombre="flecha" tam={16} />
+            <span {...cierre.$('enlace')}>{cierre.enlace}</span> <Icono nombre="flecha" tam={16} />
           </a>
         </div>
       </div>

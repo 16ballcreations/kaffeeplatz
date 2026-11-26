@@ -13,11 +13,19 @@ import FormularioContacto from '../components/FormularioContacto.astro';
 import Icono from '../components/Icono.astro';
 import { SITIO } from '../datos/sitio';
 import { ENVIOS } from '../datos/guias';
+import { contenido } from '16bc-plataforma/contenido';
+import { enLinea } from '../datos/contenido';
 
 
 /* FASE 1 (plan del panel, B.3): en modo servidor esta pagina sigue
    prerenderizandose en el build. Se quitara cuando lea de D1 (fase 3). */
-export const prerender = true;
+export const prerender = false;
+
+/* Los textos editables (src/contenido/esquema.ts). El número de WhatsApp, el
+   correo y los plazos siguen en src/datos/sitio.ts y guias.ts. */
+const [seo, encabezado, canales, envios, formulario] = await Promise.all(
+  ['seo', 'encabezado', 'canales', 'envios', 'formulario'].map((b) => contenido(Astro, 'contacto', b as 'seo')),
+) as any[];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -28,30 +36,27 @@ const jsonLd = {
 ---
 
 <Base
-  titulo="Contacto: pedidos por WhatsApp y envíos a toda Colombia"
-  descripcion="Escríbenos por WhatsApp al +57 301 380 9886 o a kaffeeplatz28@gmail.com. Atendemos de lunes a viernes, 9:00 a.m. a 6:00 p.m."
+  titulo={seo.titulo}
+  descripcion={seo.descripcion}
   camino="/contacto"
   migas={[{ nombre: 'Contacto', href: '/contacto' }]}
   jsonLd={jsonLd}
   sinFlotante
 >
-  <header data-kp-seccion="encabezado" class="v-encabezado v-limite">
-    <h1 class="v-entra">Hablemos</h1>
-    <p class="v-encabezado__texto v-entra" style="--d:1">
-      Aquí no hay carrito ni pasarela de pago: cada pedido se cierra hablando con nosotros. Cuéntanos
-      qué buscas y te ayudamos a elegir.
-    </p>
+  <header data-kp-seccion="encabezado" class="v-encabezado v-limite" {...encabezado.$()}>
+    <h1 class="v-entra" {...encabezado.$('titulo')}>{encabezado.titulo}</h1>
+    <p class="v-encabezado__texto v-entra" style="--d:1" {...encabezado.$('texto')}>{encabezado.texto}</p>
   </header>
 
-  <section data-kp-seccion="canales" aria-labelledby="t-canales" class="v-limite v-contacto">
+  <section data-kp-seccion="canales" aria-labelledby="t-canales" class="v-limite v-contacto" {...canales.$()}>
     <h2 id="t-canales" class="sr-only">Canales directos</h2>
     <div class="v-contacto__wa" data-v-revelar>
       <Icono nombre="whatsapp" tam={40} />
-      <h3>WhatsApp</h3>
-      <p>La vía más rápida. Te atenderemos por WhatsApp.</p>
+      <h3 {...canales.$('whatsappTitulo')}>{canales.whatsappTitulo}</h3>
+      <p {...canales.$('whatsappTexto')}>{canales.whatsappTexto}</p>
       <p class="v-contacto__numero v-num">{SITIO.whatsappVisible}</p>
       <BotonWhatsApp clase="v-boton v-boton--oro">
-        <span>Abrir WhatsApp</span>
+        <span {...canales.$('whatsappBoton')}>{canales.whatsappBoton}</span>
         <span class="v-boton__icono"><Icono nombre="flechaDiagonal" tam={18} /></span>
       </BotonWhatsApp>
     </div>
@@ -60,38 +65,34 @@ const jsonLd = {
       <li data-v-revelar style="--d:1">
         <Icono nombre="correo" tam={24} />
         <div>
-          <h3>Correo</h3>
-          <p>Para pedidos especiales, facturación o incidencias con un envío.</p>
+          <h3 {...canales.$('correoTitulo')}>{canales.correoTitulo}</h3>
+          <p {...canales.$('correoTexto')}>{canales.correoTexto}</p>
           <p><a href={`mailto:${SITIO.email}`}>{SITIO.email}</a></p>
         </div>
       </li>
       <li data-v-revelar style="--d:2">
         <Icono nombre="reloj" tam={24} />
         <div>
-          <h3>Horario de atención</h3>
-          <p>Lunes a viernes, de 9:00 a.m. a 6:00 p.m. (hora de Colombia).</p>
+          <h3 {...canales.$('horarioTitulo')}>{canales.horarioTitulo}</h3>
+          <p {...canales.$('horarioTexto')}>{canales.horarioTexto}</p>
         </div>
       </li>
       <li data-v-revelar style="--d:3">
         <Icono nombre="mapa" tam={24} />
         <div>
-          <h3>Dónde estamos</h3>
-          <p>{SITIO.ciudad}. Atendemos 100% en línea, sin punto físico de venta.</p>
+          <h3 {...canales.$('ubicacionTitulo')}>{canales.ubicacionTitulo}</h3>
+          <p {...canales.$('ubicacionTexto')}>{canales.ubicacionTexto}</p>
         </div>
       </li>
     </ul>
   </section>
 
-  <section data-kp-seccion="envios" aria-labelledby="t-envios" class="v-franja-crema v-lino-claro">
+  <section data-kp-seccion="envios" aria-labelledby="t-envios" class="v-franja-crema v-lino-claro" {...envios.$()}>
     <div class="v-limite v-envios" data-v-revelar>
       <div>
-        <h2 id="t-envios" class="v-titulo">Envíos a todo <em>Colombia</em></h2>
-        <p>Enviamos a todo el territorio colombiano con transportadoras certificadas.</p>
-        <p>
-          El costo del envío depende del destino y del peso del pedido; te lo confirmamos al cerrar
-          la compra. Si tu pedido llega con el empaque dañado, escríbenos de inmediato a {SITIO.email}
-          con fotos de lo que recibiste.
-        </p>
+        <h2 id="t-envios" class="v-titulo" {...envios.$('titulo')} set:html={enLinea(envios.titulo)} />
+        <p {...envios.$('parrafo1')} set:html={enLinea(envios.parrafo1)} />
+        <p {...envios.$('parrafo2')} set:html={enLinea(envios.parrafo2)} />
       </div>
       <dl class="v-envios__tabla">
         {
@@ -106,10 +107,10 @@ const jsonLd = {
     </div>
   </section>
 
-  <section data-kp-seccion="formulario" aria-labelledby="t-formulario" class="v-seccion v-limite">
+  <section data-kp-seccion="formulario" aria-labelledby="t-formulario" class="v-seccion v-limite" {...formulario.$()}>
     <div class="v-prosa">
-      <h2 id="t-formulario" class="v-titulo">Escríbenos por <em>formulario</em></h2>
-      <p>¿Prefieres dejarnos el mensaje por escrito? Rellena esto y te respondemos.</p>
+      <h2 id="t-formulario" class="v-titulo" {...formulario.$('titulo')} set:html={enLinea(formulario.titulo)} />
+      <p {...formulario.$('texto')}>{formulario.texto}</p>
       <FormularioContacto clase="v-formulario" />
     </div>
   </section>
