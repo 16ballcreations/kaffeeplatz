@@ -35,7 +35,7 @@ process.env.KP_WRANGLER = 'wrangler.dev.jsonc';
 delete process.env.BASE_PATH;
 
 correr(bin('astro', 'bin/astro.mjs'), ['build']);
-correr('scripts/verificar-puerta.mjs', []);
+correr(bin('16bc-plataforma', 'bin/16bc-plataforma.mjs'), ['verificar-puerta']);
 correr('scripts/verificar-noindex.mjs', []);
 
 const generada = JSON.parse(readFileSync('dist/server/wrangler.json', 'utf8'));

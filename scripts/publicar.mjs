@@ -86,7 +86,7 @@ delete process.env.BASE_PATH;
 correr(bin('astro', 'bin/astro.mjs'), ['build']);
 /* La misma comprobacion que `npm run build`: ningun HTML de /admin en dist/
    y toda ruta del panel detras de la puerta. Si falla, no se publica. */
-execFileSync(process.execPath, ['scripts/verificar-puerta.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['node_modules/16bc-plataforma/bin/16bc-plataforma.mjs', 'verificar-puerta'], { stdio: 'inherit' });
 /* Astro 7 + adaptador 14: el build deja la configuración que se publica en
    dist/server/wrangler.json y `wrangler deploy` (sin --config) la encuentra
    por .wrangler/deploy/config.json. Se comprueba que sea la de producción. */

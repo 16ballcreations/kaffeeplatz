@@ -49,9 +49,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "kaffeeplatz-dev",
-      "database_id": "ce42d1f6-9ab2-4e52-9f49-de1b2e5c1aca",
-      "migrations_dir": "migrations"
+      "database_name": "kaffeeplatz-dev-plataforma",
+      "database_id": "PENDIENTE",
+      "migrations_dir": "migrations-plataforma"
     }
   ],
 
@@ -60,7 +60,7 @@
   // reserva de 30 minutos liberada a los 33 no molesta a nadie, y cada pasada
   // escribe filas que se pagan (G.2, R4).
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": ["17 8 * * *"]
   },
 
   // Fotos subidas desde el panel (fase 6). Bucket de PRUEBAS, aparte del de

@@ -1,0 +1,67 @@
+{
+  "paquete": "16bc-plataforma",
+  "modulos": [
+    "nucleo",
+    "catalogo",
+    "inventario",
+    "diario",
+    "carrito",
+    "contenido"
+  ],
+  "migraciones": {
+    "nucleo/0100_sesiones": {
+      "archivo": "0100_plataforma-nucleo-sesiones.sql",
+      "sha256": "5e278e9c2ff0ab5f79b25f5e50a44f6094d7d1a02a5933fec46583a2cd002362",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "nucleo/0101_auditoria": {
+      "archivo": "0101_plataforma-nucleo-auditoria.sql",
+      "sha256": "e63216d35f8bba78e0e7cead875e5e17d84d4ab7278247d03d504e164599c373",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "nucleo/0102_ajustes": {
+      "archivo": "0102_plataforma-nucleo-ajustes.sql",
+      "sha256": "060dccca0cecd1afe35479696c67ba423f4a0290657674c65dd9e2f1c924f38a",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "nucleo/0103_medios": {
+      "archivo": "0103_plataforma-nucleo-medios.sql",
+      "sha256": "aba158813f056eebfaa41a03b920ff0bc47186c51141a8be3da9ec8e1697b10f",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "catalogo/0200_catalogo": {
+      "archivo": "0200_plataforma-catalogo-catalogo.sql",
+      "sha256": "d888367107c78f33855229335349533cc50f1f5b42cf6885ff0a416230687e37",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "catalogo/0201_encargo_y_agotada": {
+      "archivo": "0201_plataforma-catalogo-encargo-y-agotada.sql",
+      "sha256": "a899828fd270d9f098390a11706b8911a6d05a066846fa65c87c2ff2642a93a4",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "inventario/0300_inventario": {
+      "archivo": "0300_plataforma-inventario-inventario.sql",
+      "sha256": "65df731fd881a86ed8d9c77cf6ac3a2be9d592492c7747586977d433d0959f1b",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "contenido/0400_contenido": {
+      "archivo": "0400_plataforma-contenido-contenido.sql",
+      "sha256": "05a7dc6540689ab8da169511a95c1c6332752adb313573778e8d2019a8ac2267",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    },
+    "diario/0500_diario": {
+      "archivo": "0500_plataforma-diario-diario.sql",
+      "sha256": "d52e3f3a0b986d46e14a66520d67996758cc5fcd91a46712f52dcbc0e47ecf4f",
+      "copiada": "2026-11-26",
+      "version": "0.5.2"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+---
+/**
+ * ArticuloVistaPrevia.astro — la vista previa del diario en el panel de
+ * 16bc-plataforma (`diario.vistaPrevia` en astro.config.mjs).
+ *
+ * El paquete pasa `articulo` con la forma de `articuloPublico()` (fecha en
+ * texto, `html`, `portada`); la plantilla del sitio (_ArticuloCompleto.astro,
+ * la misma de /diario/[handle]) espera la forma de `src/datos/formas.ts`. Esto
+ * solo traduce: lo que se ve en la vista previa es lo que se verá publicado.
+ */
+import ArticuloCompleto from '../pages/diario/_ArticuloCompleto.astro';
+import { aFecha } from '../datos/formas';
+/* Los estilos de la tienda: la vista previa vive dentro del panel, que no los carga. */
+import '../styles/v2.css';
+
+interface Props {
+  articulo: {
+    titulo: string;
+    fecha: string;
+    autor: string;
+    resumen: string;
+    html: string;
+    portada: { src: string; alt: string } | null;
+  };
+  vistaPrevia?: boolean;
+}
+
+const { articulo: a } = Astro.props as Props;
+const articulo = {
+  titulo: a.titulo,
+  fecha: aFecha(a.fecha),
+  autor: a.autor,
+  resumen: a.resumen,
+  cuerpoHtml: a.html,
+  ...(a.portada ? { imagen: a.portada.src } : {}),
+};
+---
+
+<ArticuloCompleto articulo={articulo} />

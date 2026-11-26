@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
+import plataforma16bc from '16bc-plataforma';
 
 // Variables de entorno del build. Se leen via globalThis para que el
 // chequeo de tipos no exija @types/node solo por esta linea.
@@ -51,6 +52,50 @@ export default defineConfig({
   // comportamiento de Astro 5: los textos salen igual que antes.
   compressHTML: true,
   trailingSlash: 'ignore',
+  integrations: [
+    /* La política de barra final (/catalogo → /catalogo/) es SEO del sitio y
+       va ANTES de la puerta y de la caché del paquete: si no, la caché serviría
+       /catalogo sin barra con la copia de /catalogo/ (comparten clave). */
+    {
+      name: 'kp-barra-final',
+      hooks: {
+        'astro:config:setup': ({ addMiddleware }) =>
+          addMiddleware({ entrypoint: new URL('./src/barra-final.ts', import.meta.url), order: 'pre' }),
+      },
+    },
+    /* El panel /admin, la puerta, la caché con respaldo, las fotos de R2, el
+       inventario, el diario y el editor de textos (desde el 26 nov 2026).
+       planes/plataforma-16bc/ en el repo de Marketing. */
+    plataforma16bc({
+      marca: {
+        nombre: 'KaffeePlatz',
+        logo: '/img/marca/emblema-sm.webp',
+        acento: '#dec185',
+        // WhatsApp de 16 Ball (soporte del panel), no el de la tienda.
+        soporte: '573104949979',
+        dominio: 'kaffeeplatz.co',
+      },
+      panel: { saludo: 'Andreina' },
+      modulos: ['catalogo', 'inventario', 'diario'],
+      catalogo: {
+        rutas: { producto: '/producto/[handle]', catalogo: '/catalogo' },
+        roles: ['armado', 'desarmado', 'en-uso', 'detalle', 'empaque'],
+        canales: [{ id: 'mercadolibre', etiqueta: 'Mercado Libre' }],
+      },
+      inventario: {
+        canales: [
+          { id: 'whatsapp', etiqueta: 'WhatsApp' },
+          { id: 'mercadolibre', etiqueta: 'Mercado Libre' },
+          { id: 'dm', etiqueta: 'Mensaje directo' },
+        ],
+      },
+      diario: {
+        autor: 'KaffeePlatz',
+        vistaPrevia: 'src/components/ArticuloVistaPrevia.astro',
+        rutas: { articulo: '/diario/[handle]', diario: '/diario' },
+      },
+    }),
+  ],
   image: {
     // Las imagenes de origen son locales (public/img + src/assets), no hay
     // dominios remotos. `sharp` NO corre en un Worker, pero aqui no hace

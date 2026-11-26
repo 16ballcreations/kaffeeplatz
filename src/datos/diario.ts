@@ -20,8 +20,7 @@
 
 import type { Articulo } from './formas';
 import type { BaseD1 } from './consultas/productos';
-import { listaDeArticulos, articuloPorHandle, handleRetirado } from './consultas/diario';
-import { temasDelDiario, type Tema } from './consultas/diario-panel';
+import { listaDeArticulos, articuloPorHandle, handleRetirado, temasDelDiario, type Tema } from './consultas/diario';
 import { leer, type Lectura } from './resiliencia';
 import { envDe } from './worker';
 

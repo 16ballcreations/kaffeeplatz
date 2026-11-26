@@ -42,15 +42,15 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "kaffeeplatz",
-      "database_id": "8c106766-b69e-4f97-8c93-85dbe6cdcedc",
-      "migrations_dir": "migrations"
+      "database_name": "kaffeeplatz-plataforma",
+      "database_id": "PENDIENTE",
+      "migrations_dir": "migrations-plataforma"
     }
   ],
 
   // Cada 5 minutos: caduca las reservas vencidas y, una vez al dia, el cuadre.
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": ["17 8 * * *"]
   },
 
   // Fotos subidas desde el panel. Bucket de produccion, aparte del de pruebas.
