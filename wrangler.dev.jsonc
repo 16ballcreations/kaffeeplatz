@@ -50,7 +50,7 @@
     {
       "binding": "DB",
       "database_name": "kaffeeplatz-dev-plataforma",
-      "database_id": "PENDIENTE",
+      "database_id": "fb08d930-1eaa-46d1-8ca5-f5d22f0daa6a",
       "migrations_dir": "migrations-plataforma"
     }
   ],
