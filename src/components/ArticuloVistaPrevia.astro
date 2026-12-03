@@ -3,24 +3,31 @@
  * ArticuloVistaPrevia.astro — la vista previa del diario en el panel de
  * 16bc-plataforma (`diario.vistaPrevia` en astro.config.mjs).
  *
+ * Con un componente del sitio, el paquete pinta ESTO como página completa
+ * (sin el layout del panel), así que lleva la plantilla de la tienda (`Base`):
+ * su <head> (codificación, estilos, fuentes), su cabecera y su pie. Es lo que
+ * hacía la vista previa del panel propio de KaffeePlatz.
+ *
  * El paquete pasa `articulo` con la forma de `articuloPublico()` (fecha en
- * texto, `html`, `portada`); la plantilla del sitio (_ArticuloCompleto.astro,
- * la misma de /diario/[handle]) espera la forma de `src/datos/formas.ts`. Esto
- * solo traduce: lo que se ve en la vista previa es lo que se verá publicado.
+ * texto, `html`, `portada`, `borrador`); la plantilla del artículo
+ * (_ArticuloCompleto.astro, la misma de /diario/[handle]) espera la forma de
+ * `src/datos/formas.ts`. Aquí solo se traduce: lo que se ve en la vista previa
+ * es lo que se verá publicado. La ruta va detrás de la puerta y con noindex.
  */
+import Base from '../layouts/Base.astro';
 import ArticuloCompleto from '../pages/diario/_ArticuloCompleto.astro';
 import { aFecha } from '../datos/formas';
-/* Los estilos de la tienda: la vista previa vive dentro del panel, que no los carga. */
-import '../styles/v2.css';
 
 interface Props {
   articulo: {
+    handle: string;
     titulo: string;
     fecha: string;
     autor: string;
     resumen: string;
     html: string;
     portada: { src: string; alt: string } | null;
+    borrador?: boolean;
   };
   vistaPrevia?: boolean;
 }
@@ -34,6 +41,22 @@ const articulo = {
   cuerpoHtml: a.html,
   ...(a.portada ? { imagen: a.portada.src } : {}),
 };
+const camino = `/diario/${a.handle}`;
 ---
 
-<ArticuloCompleto articulo={articulo} />
+<Base
+  titulo={`Vista previa: ${a.titulo}`}
+  descripcion={a.resumen.slice(0, 160) || a.titulo}
+  camino={camino}
+  migas={[
+    { nombre: 'Diario', href: '/diario' },
+    { nombre: a.titulo, href: camino },
+  ]}
+  sinFlotante
+>
+  <div role="note" style="max-width: 72rem; margin: 1rem auto 0; padding: .75rem 1rem; border: 1px solid currentColor; border-radius: .5rem; font-size: .9rem;">
+    <strong>Vista previa.</strong>
+    {a.borrador ? 'Es un borrador: así se verá cuando lo publiques.' : 'Así se ve en la tienda.'}
+  </div>
+  <ArticuloCompleto articulo={articulo} />
+</Base>
