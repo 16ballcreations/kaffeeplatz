@@ -74,18 +74,28 @@ Desde `C:\Dev\Proyectos\kaffeeplatz`, en la rama `plataforma`:
 
 ## Producción (`kaffeeplatz.co`)
 
-Solo después de la ronda 2 y con el sí de Renne. Hay que avisarle a Andreina que no use el panel durante unos 15 minutos: lo que cambie en la base vieja después de exportarla no pasa a la nueva.
+**Preparado el 4 dic 2026** (no cambia nada en la tienda):
+- se creó la base `kaffeeplatz-plataforma` (`5b3a0508-…`, en `wrangler.jsonc`) y se le aplicaron las 9 migraciones del paquete; está vacía;
+- la rama `plataforma` está en GitHub;
+- un ensayo con un export de producción salió todo `OK`: 26 productos, 33 versiones, 43 fotos, 16 artículos, 16 movimientos y stock 29, y las 26 descripciones iguales.
 
-1. Fusionar `plataforma` en `main` y subir a GitHub. `npm run deploy` solo publica lo que está en GitHub.
-2. Crear la base: `npx wrangler d1 create kaffeeplatz-plataforma`. Poner su id en `wrangler.jsonc`, y luego commit y push.
-3. Aplicar las migraciones: `npx wrangler d1 migrations apply kaffeeplatz-plataforma --remote`.
-4. **En la ventana de cambio:**
-   1. Exportar: `npx wrangler d1 export kaffeeplatz --remote --output tmp/plataforma/prod-export.sql`.
-   2. Convertir: `node scripts/plataforma/migrar-datos.mjs tmp/plataforma/prod-export.sql --salida tmp/plataforma/datos-prod.sql`. Todo debe salir `OK`.
-   3. Cargar: `npx wrangler d1 execute kaffeeplatz-plataforma --remote --file tmp/plataforma/datos-prod.sql`.
-   4. Cargar los textos: `npx 16bc-plataforma contenido-sembrar --remoto`.
-   5. Publicar: `npm run deploy`.
-5. Comprobar: comparar la tienda con la copia de pruebas y entrar al panel.
+**El cambio** (solo con el sí de Renne y con Andreina avisada de no usar el panel unos 15 minutos; lo que cambie en la base vieja después del export no pasa a la nueva):
+
+1. En la rama `plataforma`, al día con GitHub:
+
+   ```powershell
+   node scripts/plataforma/cambio-produccion.mjs
+   ```
+
+   Exporta la base vieja, la convierte (se detiene si algo no cuadra), comprueba que la nueva está vacía y carga los datos y los textos. No publica.
+2. Publicar:
+
+   ```powershell
+   npm run deploy
+   ```
+
+3. Comprobar: la tienda contra la copia de antes, entrar al panel (Andreina entra de nuevo) y abrir el editor.
+4. Unir `plataforma` a `main` y subir.
 
 **Volver atrás:** Cloudflare → Workers → `kaffeeplatz` → Deployments → la versión anterior → Rollback. Esa versión apunta a la base vieja, que no se tocó. Lo que Andreina haya cambiado en el panel nuevo después del cambio queda en la base nueva y no vuelve solo.
 

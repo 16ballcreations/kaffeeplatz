@@ -43,7 +43,7 @@
     {
       "binding": "DB",
       "database_name": "kaffeeplatz-plataforma",
-      "database_id": "PENDIENTE",
+      "database_id": "5b3a0508-b717-487e-9baf-8927a4eaefde",
       "migrations_dir": "migrations-plataforma"
     }
   ],
