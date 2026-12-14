@@ -80,7 +80,16 @@ export default defineConfig({
       // Esquema y semilla en src/contenido/ (las rutas por defecto del paquete).
       contenido: {},
       catalogo: {
-        rutas: { producto: '/producto/[handle]', catalogo: '/catalogo' },
+        rutas: {
+          producto: '/producto/[handle]',
+          catalogo: '/catalogo',
+          /* El JSON del carrito PROPIO de KP (no el módulo carrito del paquete):
+             se borra de la caché en cada cambio de producto o de stock (v0.5.3). */
+          extra: ['/api/carrito/catalogo.json'],
+        },
+        /* KP vende con su carrito propio (cierra por WhatsApp): el enlace de
+           Mercado Libre es opcional y no es un aviso de «atención». */
+        compra: 'propio',
         roles: ['armado', 'desarmado', 'en-uso', 'detalle', 'empaque'],
         canales: [{ id: 'mercadolibre', etiqueta: 'Mercado Libre' }],
       },
